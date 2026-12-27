@@ -1,37 +1,144 @@
 ---
-import LayoutPage from "@/layouts/LayoutPage.astro";
-import "@/styles/generic.scss";
-import "@/styles/boxes.scss";
-import { X_ARRAY } from "@/utils/constants";
-import Projects from "@/components/ui/Projects.astro";
+import { posts } from "@/code/timeline";
+import Layout from "@/components/layout/Layout.astro";
+import {
+    NAME,
+    DESCRIPTION,
+    GITHUB_URL,
+    PROJECTS,
+    PROJECT_SLUGS,
+    X_URL,
+    SPONSORS_URL,
+    EMAIL_URL,
+} from "@/code/constants";
+import { ComponentType, ButtonStyle } from "discord-api-types/v10";
+
+const HOME_URL = new URL(Astro.url.pathname, Astro.url.origin).toString();
+
+interface Repository {
+    full_name: string;
+    html_url: string;
+    description: string | null;
+    stargazers_count: number;
+}
+
+const token = process.env.GITHUB_TOKEN;
+const repoData = await Promise.all(
+    PROJECTS.map(async (repo): Promise<Repository | null> => {
+        const headers = new Headers({ "User-Agent": "claration.dev" });
+
+        if (new URL(repo).hostname === "api.github.com") {
+            headers.set("Accept", "application/vnd.github.v3+json");
+            if (token) headers.set("Authorization", `Bearer ${token}`);
+        }
+
+        try {
+            const response = await fetch(repo, {
+                headers,
+                signal: AbortSignal.timeout(8000),
+            });
+            if (!response.ok) {
+                const error = await response
+                    .text()
+                    .catch(() => "Unknown Error");
+                throw new Error(
+                    `Failed to fetch repo info for ${repo}: ${response.status} ${response.statusText}\n${error}`
+                );
+            }
+            return await response.json();
+        } catch (error) {
+            console.error(error);
+            return null;
+        }
+    })
+);
 ---
 
-<LayoutPage>
-    <h1>🍥 Hi, I'm C!</h1>
-    <hr />
-
-    <h2>Projects</h2>
-    <p>Here are some of the projects I've made or contributed to.</p>
-    <Projects />
-    <hr />
-
-    <h2>Friends</h2>
-    <p>Check out these awesome people, I'm thankful for you being there.</p>
-    <div>
-        {
-            X_ARRAY.map((thing) => (
-                <a href={thing.site}>
-                    <img
-                        src={thing.image}
-                        title={thing.site}
-                        width="88"
-                        height="31"
-                        style={{
-                            imageRendering: "pixelated",
-                        }}
-                    />
-                </a>
-            ))
-        }
-    </div>
-</LayoutPage>
+<Layout
+    description={DESCRIPTION}
+    component={{
+        type: ComponentType.Container,
+        components: [
+            {
+                type: ComponentType.TextDisplay,
+                content: `## [${NAME}](${HOME_URL})\nHallo! I'm a passionate programmer for Apple platforms, interested in pushing the limits on what these platforms can do, highly interested in LLVM, and other native technologies!`,
+            },
+            {
+                type: ComponentType.Separator,
+            },
+            {
+                type: ComponentType.ActionRow,
+                components: [
+                    {
+                        type: ComponentType.Button,
+                        style: ButtonStyle.Link,
+                        label: "View Website",
+                        url: HOME_URL,
+                    },
+                    {
+                        type: ComponentType.Button,
+                        style: ButtonStyle.Link,
+                        label: "GitHub",
+                        url: GITHUB_URL,
+                    },
+                ],
+            },
+        ],
+    }}
+>
+    <main>
+        <header>
+            <h1>{NAME}</h1>
+            <a href={GITHUB_URL}>GitHub</a> – <a href={X_URL}>X</a> –{" "}
+            <a href={SPONSORS_URL}>Sponsor</a> – <a href={EMAIL_URL}>Email</a> –{" "}
+            <a href="./resume.pdf">Resume</a>
+        </header>
+        <p>What a cool website redesign you have! I know it's amazing!</p>
+        <p>
+            I program mainly for Apple platforms, it's how I got initially
+            started, and probably how it will end. Sometimes I branch out to
+            other things, like web development or things geared towards Linux
+            specifically. Though to me those don't compare to the thing that I
+            mainly program for.
+        </p>
+        <section>
+            <h2>Blog</h2>
+            <ul>
+                {posts.map(({ slug, post: { frontmatter } }) => (
+                    <li>
+                        <time datetime={frontmatter.pubDate}>
+                            {frontmatter.pubDate}
+                        </time>
+                        {" – "}
+                        <a href={`/blog/${slug}`}>{frontmatter.title}</a>
+                    </li>
+                ))}
+            </ul>
+        </section>
+        <section>
+            <h2>Projects</h2>
+            <ul>
+                {PROJECTS.map((api, index) => {
+                    const repo = repoData[index];
+                    const slug = PROJECT_SLUGS[index];
+                    const description = repo?.description;
+                    return (
+                        <li>
+                            <a
+                                href={
+                                    repo?.html_url ??
+                                    `https://github.com/${slug}`
+                                }
+                            >
+                                {repo?.full_name ?? slug}
+                            </a>
+                            {repo &&
+                                ` (${repo.stargazers_count.toLocaleString("en-US")} stars)`}
+                            {description && ` — ${description}`}
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
+    </main>
+</Layout>

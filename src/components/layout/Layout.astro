@@ -1,0 +1,65 @@
+---
+import "@/styles/default.css";
+
+import type { APIContainerComponent } from "discord-api-types/v10";
+import { NAME, GITHUB_URL } from "@/code/constants";
+
+export interface Props {
+    title?: string;
+    description: string;
+    component?: APIContainerComponent;
+}
+
+const { title, description, component } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>{title ? `${NAME} / ${title}` : NAME}</title>
+
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="description" content={description} />
+        <meta name="author" content={NAME} />
+
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" href=`${GITHUB_URL}.png` />
+
+        <!-- opengraph -->
+        <>
+            <meta name="og:type" content="website" />
+            <meta name="og:title" content={title ?? NAME} />
+            <meta name="og:description" content={description} />
+            <meta name="og:url" content={Astro.url} />
+            <meta name="og:image" content=`${GITHUB_URL}.png` />
+            {title && <meta name="og:site_name" content={title} />}
+        </>
+
+        <!-- discord -->
+        {component && (
+            <script
+                id="discord:component-embed"
+                type="application/json"
+                set:html={JSON.stringify({ component })}
+            />
+        )}
+
+        <!-- darkreader -->
+        <meta name="darkreader-lock" />
+        <!-- safari -->
+        <meta name="theme-color" content="#141414" />
+        <!-- other -->
+    </head>
+    <body>
+        <div>
+            <!-- <LayoutHeader /> -->
+            <slot />
+            <!-- <LayoutFooter /> -->
+        </div>
+    </body>
+</html>
+
+<script>
+    import "@/code/favicon.ts";
+</script>

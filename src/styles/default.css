@@ -1,0 +1,51 @@
+@font-face {
+    font-family: "Atkinson Hyperlegible";
+    src: url(/fonts/AtkinsonHyperlegible-Regular.ttf);
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Atkinson Hyperlegible";
+    src: url(/fonts/AtkinsonHyperlegible-Bold.ttf);
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Atkinson Hyperlegible";
+    src: url(/fonts/AtkinsonHyperlegible-Italic.ttf);
+    font-weight: 400;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: "Atkinson Hyperlegible";
+    src: url(/fonts/AtkinsonHyperlegible-BoldItalic.ttf);
+    font-weight: 700;
+    font-style: italic;
+}
+
+:root {
+    --text-primary: #3e2723;
+    --background-primary: #cdb49a;
+    --background-secondary: #f1e3d3;
+    --background-quaternary: #e0d7c6;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --text-primary: #dedede;
+        --background-primary: #0d0d0d;
+        --background-secondary: #1b1b1b;
+        --background-quaternary: #1b1b1b;
+    }
+}
+
+html {
+    font-family: apple-system-font, BlinkMacSystemFont, "Atkinson Hyperlegible", sans-serif;
+}
+
+a {
+    color: #08675f;
+}

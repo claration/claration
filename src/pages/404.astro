@@ -1,10 +1,43 @@
 ---
-import LayoutPage from "@/layouts/LayoutPage.astro";
-import "@/styles/generic.scss";
+import Layout from "@/components/layout/Layout.astro";
+import { ComponentType, ButtonStyle } from "discord-api-types/v10";
+import { GITHUB_URL } from "@/code/constants";
+
+const HOME_URL = new URL(Astro.url.pathname, Astro.url.origin).toString();
+const PAGE_NAME = "404";
 ---
 
-<LayoutPage>
-    <h1>404 - You seem lost.</h1>
-    <hr />
-    <p>This is a dead end, let's go <a href="/">home</a>.</p>
-</LayoutPage>
+<Layout
+    description={PAGE_NAME}
+    component={{
+        type: ComponentType.Container,
+        components: [
+            {
+                type: ComponentType.TextDisplay,
+                content: `## [${PAGE_NAME}](${HOME_URL})\nSeems you're lost!! o(TヘTo)`,
+            },
+            {
+                type: ComponentType.Separator,
+            },
+            {
+                type: ComponentType.ActionRow,
+                components: [
+                    {
+                        type: ComponentType.Button,
+                        style: ButtonStyle.Link,
+                        label: "View Website",
+                        url: HOME_URL,
+                    },
+                    {
+                        type: ComponentType.Button,
+                        style: ButtonStyle.Link,
+                        label: "GitHub",
+                        url: GITHUB_URL,
+                    },
+                ],
+            },
+        ],
+    }}
+>
+    <h1>{PAGE_NAME}</h1>
+</Layout>

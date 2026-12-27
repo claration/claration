@@ -1,0 +1,67 @@
+---
+import Layout from "@/components/layout/Layout.astro";
+import { posts } from "@/code/timeline";
+import { ComponentType, ButtonStyle } from "discord-api-types/v10";
+import { GITHUB_URL } from "@/code/constants";
+
+export function getStaticPaths() {
+    return posts.map(({ slug, post }) => ({
+        params: { slug },
+        props: { post },
+    }));
+}
+
+const {
+    post: { frontmatter, Content },
+} = Astro.props;
+
+const HOME_URL = new URL(Astro.url.pathname, Astro.url.origin).toString();
+---
+
+<Layout
+    title={frontmatter.title}
+    description={frontmatter.title}
+    component={{
+        type: ComponentType.Container,
+        components: [
+            {
+                type: ComponentType.TextDisplay,
+                content: `## [${frontmatter.title}](${HOME_URL})\n${frontmatter.pubDate}`,
+            },
+            {
+                type: ComponentType.Separator,
+            },
+            {
+                type: ComponentType.ActionRow,
+                components: [
+                    {
+                        type: ComponentType.Button,
+                        style: ButtonStyle.Link,
+                        label: "View Website",
+                        url: HOME_URL,
+                    },
+                    {
+                        type: ComponentType.Button,
+                        style: ButtonStyle.Link,
+                        label: "GitHub",
+                        url: GITHUB_URL,
+                    },
+                ],
+            },
+        ],
+    }}
+>
+    <article>
+        <a href="/">&larr; Home</a> {" – "}
+        <time datetime={frontmatter.pubDate}>{frontmatter.pubDate}</time>
+        <h1>{frontmatter.title}</h1>
+        <Content />
+    </article>
+</Layout>
+
+<style>
+    article :global(img) {
+        max-width: 100%;
+        height: auto;
+    }
+</style>

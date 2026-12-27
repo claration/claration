@@ -1,7 +1,10 @@
 {
-    "name": "claration.dev",
+    "name": "claration",
     "type": "module",
     "version": "0.0.1",
+    "engines": {
+        "node": ">=22.12.0"
+    },
     "scripts": {
         "dev": "astro dev",
         "build": "astro build",
@@ -9,17 +12,17 @@
         "astro": "astro"
     },
     "dependencies": {
-        "@astrojs/cloudflare": "^12.6.0",
-        "@astrojs/markdown-remark": "^6.3.3",
-        "astro": "^5.12.0",
-        "astro-expressive-code": "^0.41.3",
-        "astro-og-canvas": "^0.7.0",
-        "astro-seo": "^0.8.4",
-        "sharp": "^0.34.3",
-        "unist-util-visit": "^5.0.0"
+        "@astrojs/node": "~11.1.15",
+        "astro": "^7.3.3",
+        "discord-api-types": "^0.38.55",
+        "jspdf": "^4.2.1",
+        "node-html-parser": "^9.0.22"
+    },
+    "allowScripts": {
+        "esbuild": true
     },
     "devDependencies": {
-        "sass-embedded": "^1.89.2",
-        "tsx": "^4.20.3"
+        "@types/node": "^22.20.8",
+        "typescript": "^5.9.3"
     }
 }
