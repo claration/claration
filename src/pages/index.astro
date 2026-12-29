@@ -102,7 +102,9 @@ const repoData = await Promise.all(
             mainly program for.
         </p>
         <section>
-            <h2><a href="/posts/">Blog</a></h2>
+            <h2>
+                <a href="/posts/">Blog</a>
+            </h2>
             <PostList />
         </section>
         <section>
@@ -124,7 +126,7 @@ const repoData = await Promise.all(
                             </a>
                             {repo &&
                                 ` (${repo.stargazers_count.toLocaleString("en-US")} stars)`}
-                            {description && ` — ${description}`}
+                            {description && ` – ${description}`}
                         </li>
                     );
                 })}
