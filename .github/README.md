@@ -21,6 +21,8 @@
     <br/>
     website => <a href="https://claration.dev">claration.dev</a>
     <br/>
+    resume&nbsp;&nbsp;=> <a href="https://claration.dev/resume.pdf">claration.dev/resume.pdf</a>
+    <br/>
     mail&nbsp;&nbsp;&nbsp;&nbsp;=> <a href="mailto:claration@riseup.net">claration@riseup.net</a>
     <br/>
     ==========================>
