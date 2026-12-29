@@ -3,7 +3,7 @@ import Layout from "@/components/layout/Layout.astro";
 import { ComponentType, ButtonStyle } from "discord-api-types/v10";
 import { GITHUB_URL } from "@/code/constants";
 
-const HOME_URL = new URL(Astro.url.pathname, Astro.url.origin).toString();
+const HOME_URL = new URL("/", Astro.url).toString();
 const PAGE_NAME = "404";
 ---
 
@@ -40,4 +40,5 @@ const PAGE_NAME = "404";
     }}
 >
     <h1>{PAGE_NAME}</h1>
+    <a href="/">&larr; Home</a>
 </Layout>

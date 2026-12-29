@@ -4,7 +4,7 @@ pubDate: '2026-12-04'
 tags: ["Personal"]
 ---
 
-Before reading this, I suggest reading my last [blog](https://claration.dev/posts/2026-10-3-in-afflication/), I talked a lot about the struggles of maintaining something like [Impactor](https://github.com/claration/impactor). Such as being new to the language its written in, the struggles of developing for it due to its new language, along with having pressure of it having competition.
+Before reading this, I suggest reading my last [blog](/posts/in-affliction/), I talked a lot about the struggles of maintaining something like [Impactor](https://github.com/claration/impactor). Such as being new to the language its written in, the struggles of developing for it due to its new language, along with having pressure of it having competition.
 
 ## I've Decided to Archive Impactor
 

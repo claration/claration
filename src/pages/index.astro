@@ -1,5 +1,5 @@
 ---
-import { posts } from "@/code/timeline";
+import PostList from "@/components/PostList.astro";
 import Layout from "@/components/layout/Layout.astro";
 import {
     NAME,
@@ -102,18 +102,8 @@ const repoData = await Promise.all(
             mainly program for.
         </p>
         <section>
-            <h2>Blog</h2>
-            <ul>
-                {posts.map(({ slug, post: { frontmatter } }) => (
-                    <li>
-                        <time datetime={frontmatter.pubDate}>
-                            {frontmatter.pubDate}
-                        </time>
-                        {" – "}
-                        <a href={`/blog/${slug}`}>{frontmatter.title}</a>
-                    </li>
-                ))}
-            </ul>
+            <h2><a href="/posts/">Blog</a></h2>
+            <PostList />
         </section>
         <section>
             <h2>Projects</h2>

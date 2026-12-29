@@ -12,11 +12,9 @@
         "astro": "astro"
     },
     "dependencies": {
-        "@astrojs/node": "~11.1.15",
         "astro": "^7.3.3",
         "discord-api-types": "^0.38.55",
-        "jspdf": "^4.2.1",
-        "node-html-parser": "^9.0.22"
+        "jspdf": "^4.2.1"
     },
     "allowScripts": {
         "esbuild": true

@@ -1,9 +1,7 @@
 // @ts-check
-import node from "@astrojs/node";
 import { defineConfig, passthroughImageService } from "astro/config";
 
-// https://astro.build/config
 export default defineConfig({
+    site: "https://claration.dev",
     image: { service: passthroughImageService() },
-    adapter: node({ mode: "standalone" }),
 });

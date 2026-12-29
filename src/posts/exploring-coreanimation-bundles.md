@@ -6,7 +6,7 @@ tags: ["iOS"]
 
 I've came across some interest in CoreAnimation, seeing all the beautiful animations that bundled and used within iOS/macOS made me extremely curious in how they were made and played.
 
-First and formost I needed to extract the OBJC headers from the DSC (Dyld Shared Cache) so we're able to understand how it works, I'm not going to show you how to do it here, but if you want to learn how I extract headers you can visit the [Diving into Apples PackageKit private framework](./diving-into-packagekit) blog.
+First and formost I needed to extract the OBJC headers from the DSC (Dyld Shared Cache) so we're able to understand how it works, I'm not going to show you how to do it here, but if you want to learn how I extract headers you can visit the [Diving into Apples PackageKit private framework](/posts/diving-into-packagekit/) blog.
 
 ## The beginning
 

@@ -1,9 +1,5 @@
-import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { jsPDF } from "jspdf";
-import { parseBlocks, type Block } from "./blocks";
-import regular from "../../../public/fonts/AtkinsonHyperlegible-Regular.ttf?inline";
-import bold from "../../../public/fonts/AtkinsonHyperlegible-Bold.ttf?inline";
-import Resume from "@/components/resume/Resume.astro";
+import { resumeBlocks, type Block } from "./blocks";
 
 const FONT_SCALE = 0.9;
 
@@ -20,10 +16,11 @@ const accent = "#08675f";
 const muted = "#506073";
 const margin = 52;
 
-export async function renderResume(request: Request) {
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(Resume, { request });
-    const blocks = parseBlocks(html);
+export function renderResume(
+    params: URLSearchParams,
+    fonts: { normal: string; bold: string }
+) {
+    const blocks = resumeBlocks(params);
     const pdf = new jsPDF({ unit: "pt", format: "letter", compress: true });
     const { width, height } = pdf.internal.pageSize;
     const right = width - margin;
@@ -31,9 +28,9 @@ export async function renderResume(request: Request) {
     const subtitleX = margin + column * 0.3;
     let y = margin;
 
-    for (const [style, data] of Object.entries({ normal: regular, bold })) {
+    for (const [style, data] of Object.entries(fonts)) {
         const file = `Atkinson-${style}.ttf`;
-        pdf.addFileToVFS(file, data.split(",")[1]);
+        pdf.addFileToVFS(file, data);
         pdf.addFont(file, "Atkinson", style);
     }
 

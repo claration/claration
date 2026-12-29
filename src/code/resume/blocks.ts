@@ -1,4 +1,10 @@
-import { HTMLElement, NodeType, parse } from "node-html-parser";
+import {
+    EMAIL_URL,
+    GITHUB_URL,
+    NAME,
+    PROJECTS_RESUME,
+    X_URL,
+} from "../constants";
 
 export type Block =
     | {
@@ -14,106 +20,84 @@ export type Block =
           href?: string;
       };
 
-const boundaries = new Set([
-    "P",
-    "DIV",
-    "SECTION",
-    "ARTICLE",
-    "HEADER",
-    "FOOTER",
-    "MAIN",
-    "ASIDE",
-    "UL",
-    "OL",
-    "LI",
-    "BLOCKQUOTE",
-    "HR",
-    "ADDRESS",
-    "H1",
-    "H2",
-    "H3",
-    "H4",
-    "H5",
-    "H6",
-]);
-
-export function parseBlocks(html: string): Block[] {
-    const blocks: Block[] = [];
-    let pending = "";
-    let marker = "";
-
-    function flush(kind: "paragraph" | "subtitle" | "contact") {
-        const text = pending.replace(/ *\n */g, "\n").trim();
-        pending = "";
-        if (!text) return;
-        blocks.push({ kind, text, marker: marker || undefined });
-        marker = "";
+export function resumeBlocks(params: URLSearchParams): Block[] {
+    function field(key: string, fallback = "") {
+        const value = params.get(key) ?? fallback;
+        return Array.from(value.replace(/\s+/gu, " ").trim())
+            .slice(0, 80)
+            .join("");
     }
 
-    function walk(
-        parent: HTMLElement,
-        kind: "paragraph" | "subtitle" | "contact"
-    ) {
-        let number = Number(parent.getAttribute("start") ?? 1);
-        for (const node of parent.childNodes) {
-            if (node.nodeType === NodeType.TEXT_NODE) {
-                pending += node.text.replace(/\s+/g, " ");
-                continue;
-            }
-            if (!(node instanceof HTMLElement)) continue;
-            const tag = node.tagName;
-            if (
-                ["STYLE", "SCRIPT", "TEMPLATE"].includes(tag) ||
-                node.hasAttribute("data-subtitle") ||
-                node.hasAttribute("data-detail")
-            )
-                continue;
-            if (tag === "BR") {
-                pending += "\n";
-                continue;
-            }
+    const name = [field("first_name", NAME), field("last_name")]
+        .filter(Boolean)
+        .join(" ");
+    const contacts = [
+        field("email", EMAIL_URL.slice("mailto:".length)),
+        field("phone"),
+        field("website", GITHUB_URL.slice("https://".length)),
+        field("x", X_URL.slice("https://".length)),
+    ].filter(Boolean);
 
-            const boundary = boundaries.has(tag);
-            if (boundary) flush(kind);
-            if (tag === "H1" || tag === "H2" || tag === "H3") {
-                const text = node.text.replace(/\s+/g, " ").trim();
-                if (tag === "H3") {
-                    const entryField = (attribute: string) =>
-                        parent.children
-                            .find(child => child.hasAttribute(attribute))
-                            ?.text.replace(/\s+/g, " ")
-                            .trim();
-                    blocks.push({
-                        kind: "entry",
-                        text,
-                        href: node.querySelector("a")?.getAttribute("href"),
-                        subtitle: entryField("data-subtitle"),
-                        detail: entryField("data-detail"),
-                    });
-                } else {
-                    blocks.push({
-                        kind: tag === "H1" ? "name" : "section",
-                        text,
-                    });
-                }
-                continue;
-            }
+    const blocks: Block[] = [
+        { kind: "name", text: name || NAME },
+        {
+            kind: "subtitle",
+            text: "Versatile software engineer developing apps used by millions",
+        },
+        ...contacts.map(text => ({ kind: "contact" as const, text })),
+        { kind: "section", text: "Experience" },
+        {
+            kind: "entry",
+            text: "Freelance Engineer",
+            subtitle: "California | Open Source",
+            detail: "2021 – 2026",
+            href: GITHUB_URL,
+        },
+        {
+            kind: "paragraph",
+            marker: "•",
+            text: "Developed and actively maintained several popular open-source projects on GitHub aimed at advanced users, with a strong focus on Apple platforms, design, and user-experience",
+        },
+        { kind: "section", text: "Projects" },
+    ];
 
-            if (tag === "LI")
-                marker = parent.tagName === "OL" ? `${number++}.` : "•";
-            const childKind =
-                tag === "HEADER"
-                    ? "subtitle"
-                    : tag === "ADDRESS"
-                      ? "contact"
-                      : kind;
-            walk(node, childKind);
-            if (boundary) flush(childKind);
-            if (tag === "LI") marker = "";
+    for (const [api, project] of Object.entries(PROJECTS_RESUME)) {
+        const [owner, repo] = api.split("/").slice(-2);
+        blocks.push({
+            kind: "entry",
+            text: repo,
+            subtitle: project.description,
+            href: `https://github.com/${owner}/${repo}`,
+            detail: "GitHub",
+        });
+        for (const text of project.points) {
+            blocks.push({ kind: "paragraph", marker: "•", text });
         }
     }
 
-    walk(parse(html), "paragraph");
-    flush("paragraph");
+    const href = field("education_href", GITHUB_URL);
+    blocks.push(
+        { kind: "section", text: "Skills" },
+        {
+            kind: "entry",
+            text: "Languages",
+            subtitle: "Swift, Objective-C, C, C++, Rust, Typescript",
+            href: GITHUB_URL,
+        },
+        {
+            kind: "entry",
+            text: "Technologies",
+            subtitle: "SwiftUI, UIKit, Qt, Ncurses, Git, Bash, Xcode, SwiftPM, Node, Cargo",
+            href: GITHUB_URL,
+        },
+        { kind: "section", text: "Education" },
+        {
+            kind: "entry",
+            text: field("education_title", "??? University"),
+            subtitle: field("education_subtitle", "California | ??? Degree"),
+            detail: field("education_detail", "20??"),
+            href: /^https?:\/\//i.test(href) ? href : undefined,
+        }
+    );
     return blocks;
 }

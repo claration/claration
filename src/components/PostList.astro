@@ -1,0 +1,15 @@
+---
+import { posts } from "@/code/timeline";
+---
+
+<ul>
+    {posts.map(({ slug, post: { frontmatter } }) => (
+        <li>
+            <time datetime={frontmatter.pubDate}>
+                {frontmatter.pubDate}
+            </time>
+            {" – "}
+            <a href={`/posts/${slug}/`}>{frontmatter.title}</a>
+        </li>
+    ))}
+</ul>
